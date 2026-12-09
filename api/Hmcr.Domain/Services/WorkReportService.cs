@@ -166,7 +166,7 @@ namespace Hmcr.Domain.Services
                 var violations = await _submissionRestrictionEvaluator.EvaluateAsync(
                     submission.SubmissionStreamId,
                     submission.ServiceAreaNumber,
-                    _currentUser.UserType,
+                    _currentUser.UserInfo?.Roles?.Select(role => role.Name),
                     submittedAtUtc,
                     restrictionRows);
 

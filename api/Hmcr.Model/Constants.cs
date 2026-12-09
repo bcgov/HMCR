@@ -74,6 +74,7 @@ namespace Hmcr.Model
         public const string GreaterThanOrEqualOperator = "GTE";
 
         public const string UserTypeAudience = "USER_TYPE";
+        public const string RoleAudience = "ROLE";
 
         public const string WarningSeverity = "WARNING";
         public const string DangerSeverity = "DANGER";

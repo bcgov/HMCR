@@ -83,7 +83,10 @@ const configuration = {
       ],
     },
   ],
-  audiences: [{ audienceType: 'USER_TYPE', audienceValue: 'BUSINESS' }],
+  audiences: [
+    { audienceType: 'ROLE', audienceValue: '5 Maintenance Contractor' },
+    { audienceType: 'USER_TYPE', audienceValue: 'BUSINESS' },
+  ],
   serviceAreaNumbers: [],
 };
 

@@ -22,7 +22,7 @@ public class WorkReportSubmissionRestrictionTests
             .Setup(x => x.EvaluateAsync(
                 1,
                 7,
-                UserTypeDto.BUSINESS,
+                It.Is<IEnumerable<string>>(roles => roles.Single() == "5 Maintenance Contractor"),
                 submittedAt,
                 It.Is<IEnumerable<SubmissionRestrictionRowDto>>(rows =>
                     rows.Single().RowNum == 2 &&
@@ -64,7 +64,17 @@ public class WorkReportSubmissionRestrictionTests
             Mock.Of<IFieldValidatorService>(),
             serviceAreaService.Object,
             evaluator.Object,
-            new HmcrCurrentUser { UserType = UserTypeDto.BUSINESS },
+            new HmcrCurrentUser
+            {
+                UserType = UserTypeDto.INTERNAL,
+                UserInfo = new UserCurrentDto
+                {
+                    Roles = new List<UserCurrentRoleDto>
+                    {
+                        new() { Name = "5 Maintenance Contractor" }
+                    }
+                }
+            },
             new FixedTimeProvider(submittedAt));
         var submission = new SubmissionObjectCreateDto
         {
