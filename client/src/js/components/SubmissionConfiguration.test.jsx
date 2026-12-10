@@ -63,7 +63,7 @@ const configuration = {
       submissionConfigRuleId: 1,
       ruleType: 'ACTIVITY_ACCOMPLISHMENT',
       displayLabel: 'Asphalt paving activities',
-      comparisonOperator: 'GT',
+      comparisonOperator: 'GTE',
       thresholdValue: 450,
       unitOfMeasure: 'tonne',
       activities: [
@@ -83,7 +83,10 @@ const configuration = {
       ],
     },
   ],
-  audiences: [{ audienceType: 'USER_TYPE', audienceValue: 'BUSINESS' }],
+  audiences: [
+    { audienceType: 'ROLE', audienceValue: '5 Maintenance Contractor' },
+    { audienceType: 'USER_TYPE', audienceValue: 'BUSINESS' },
+  ],
   serviceAreaNumbers: [],
 };
 
@@ -114,8 +117,8 @@ describe('SubmissionConfiguration', () => {
     expect(screen.getByText('January 1 to January 31')).toBeInTheDocument();
     expect(screen.getByText('February 1 to March 31')).toBeInTheDocument();
     expect(screen.getByText('Submission blackout in effect.')).toBeInTheDocument();
-    expect(screen.getAllByText('More than 450 tonnes')).toHaveLength(2);
-    expect(screen.getAllByText('At least 7,000 square metres')).toHaveLength(2);
+    expect(screen.getAllByText('Greater than or equal to 450 tonnes')).toHaveLength(2);
+    expect(screen.getAllByText('Greater than or equal to 7,000 square metres')).toHaveLength(2);
   });
 
   it('confirms deactivation and replaces the configuration with the API response', async () => {

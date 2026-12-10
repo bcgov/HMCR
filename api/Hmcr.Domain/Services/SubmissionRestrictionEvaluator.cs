@@ -2,7 +2,6 @@ using Hmcr.Data.Database.Entities;
 using Hmcr.Data.Repositories;
 using Hmcr.Model;
 using Hmcr.Model.Dtos.SubmissionConfiguration;
-using Hmcr.Model.Dtos.User;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -63,13 +62,20 @@ namespace Hmcr.Domain.Services
         Task<IReadOnlyList<SubmissionRestrictionViolationDto>> EvaluateAsync(
             decimal submissionStreamId,
             decimal? serviceAreaNumber,
-            string userType,
+            IEnumerable<string> roleNames,
             DateTimeOffset submittedAtUtc,
             IEnumerable<SubmissionRestrictionRowDto> rows);
     }
 
     public class SubmissionRestrictionEvaluator : ISubmissionRestrictionEvaluator
     {
+        private static readonly HashSet<string> ContractorRoleNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "5 Maintenance Contractor",
+            "Maintenance Contractor",
+            "MAINT_CONTRACTOR"
+        };
+
         private readonly ISubmissionConfigurationRepository _repository;
         private readonly IPacificTimeService _pacificTimeService;
         private readonly ISubmissionConfigurationWindowService _windowService;
@@ -95,15 +101,11 @@ namespace Hmcr.Domain.Services
         public async Task<IReadOnlyList<SubmissionRestrictionViolationDto>> EvaluateAsync(
             decimal submissionStreamId,
             decimal? serviceAreaNumber,
-            string userType,
+            IEnumerable<string> roleNames,
             DateTimeOffset submittedAtUtc,
             IEnumerable<SubmissionRestrictionRowDto> rows)
         {
-            if (string.Equals(userType, UserTypeDto.INTERNAL, StringComparison.OrdinalIgnoreCase))
-            {
-                return Array.Empty<SubmissionRestrictionViolationDto>();
-            }
-
+            var activeRoles = new HashSet<string>(roleNames ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
             var localDate = _pacificTimeService.GetPacificDate(submittedAtUtc);
             var configurations = await _repository.GetApplicableAsync(
                 submissionStreamId,
@@ -115,7 +117,7 @@ namespace Hmcr.Domain.Services
 
             foreach (var configuration in configurations)
             {
-                if (!AppliesToUserType(configuration, userType))
+                if (!AppliesToRoles(configuration, activeRoles))
                 {
                     continue;
                 }
@@ -166,16 +168,18 @@ namespace Hmcr.Domain.Services
                    evaluator.IsMatch(rule, row);
         }
 
-        private static bool AppliesToUserType(
+        private static bool AppliesToRoles(
             HmrSubmissionConfiguration configuration,
-            string userType)
+            HashSet<string> roleNames)
         {
             return configuration.Audiences.Any(audience =>
-                string.Equals(
-                    audience.AudienceType,
-                    SubmissionConfigurationValues.UserTypeAudience,
-                    StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(audience.AudienceValue, userType, StringComparison.OrdinalIgnoreCase));
+                (string.Equals(audience.AudienceType, SubmissionConfigurationValues.RoleAudience,
+                     StringComparison.OrdinalIgnoreCase) && roleNames.Contains(audience.AudienceValue)) ||
+                // Existing configurations can keep protecting contractor uploads until the ROLE migration runs.
+                (string.Equals(audience.AudienceType, SubmissionConfigurationValues.UserTypeAudience,
+                     StringComparison.OrdinalIgnoreCase) &&
+                 string.Equals(audience.AudienceValue, "BUSINESS", StringComparison.OrdinalIgnoreCase) &&
+                 roleNames.Overlaps(ContractorRoleNames)));
         }
     }
 }

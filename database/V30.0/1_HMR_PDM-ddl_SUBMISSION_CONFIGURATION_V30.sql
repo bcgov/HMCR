@@ -801,7 +801,7 @@ END;';
     FROM
     (
         VALUES
-            ('Asphalt paving activities', 'GT', CONVERT(DECIMAL(18, 4), 450), 'tonne', CONVERT(SMALLINT, 1)),
+            ('Asphalt paving activities', 'GTE', CONVERT(DECIMAL(18, 4), 450), 'tonne', CONVERT(SMALLINT, 1)),
             ('Graded aggregate seal activities', 'GTE', CONVERT(DECIMAL(18, 4), 7000), 'm2', CONVERT(SMALLINT, 2))
     ) source ([DISPLAY_LABEL], [COMPARISON_OPERATOR], [THRESHOLD_VALUE], [UNIT_OF_MEASURE], [DISPLAY_ORDER])
     WHERE NOT EXISTS
@@ -859,13 +859,28 @@ END;';
           AND existing.[ACTIVITY_CODE_ID] = activity.[ACTIVITY_CODE_ID]
     );
 
+    DECLARE @ContractorRoleName VARCHAR(30);
+    SELECT TOP (1) @ContractorRoleName = [NAME]
+    FROM [dbo].[HMR_ROLE]
+    WHERE [NAME] IN ('5 Maintenance Contractor', 'Maintenance Contractor', 'MAINT_CONTRACTOR')
+      AND [IS_INTERNAL] = 0
+      AND ([END_DATE] IS NULL OR [END_DATE] > GETUTCDATE())
+    ORDER BY CASE [NAME]
+        WHEN '5 Maintenance Contractor' THEN 1
+        WHEN 'Maintenance Contractor' THEN 2
+        ELSE 3
+    END;
+
+    IF @ContractorRoleName IS NULL
+        THROW 50003, 'Active maintenance contractor role not found.', 1;
+
     IF NOT EXISTS
     (
         SELECT 1
         FROM [dbo].[HMR_SUBMISSION_CONFIG_AUDIENCE]
         WHERE [SUBMISSION_CONFIGURATION_ID] = @SubmissionConfigurationId
-          AND [AUDIENCE_TYPE] = 'USER_TYPE'
-          AND [AUDIENCE_VALUE] = 'BUSINESS'
+          AND [AUDIENCE_TYPE] = 'ROLE'
+          AND [AUDIENCE_VALUE] = @ContractorRoleName
     )
     BEGIN
         INSERT INTO [dbo].[HMR_SUBMISSION_CONFIG_AUDIENCE]
@@ -885,8 +900,8 @@ END;';
         VALUES
         (
             @SubmissionConfigurationId,
-            'USER_TYPE',
-            'BUSINESS',
+            'ROLE',
+            @ContractorRoleName,
             @MigrationUserId,
             @MigrationTimestamp,
             @MigrationUserGuid,

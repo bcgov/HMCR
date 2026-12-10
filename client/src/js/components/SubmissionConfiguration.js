@@ -114,7 +114,7 @@ const formatOperator = (operator) => {
     case 'GT':
       return 'More than';
     case 'GTE':
-      return 'At least';
+      return 'Greater than or equal to';
     case 'LT':
       return 'Less than';
     case 'LTE':
@@ -159,9 +159,14 @@ const formatAudiences = (audiences = []) =>
   audiences
     .map((audience) => {
       const value = audience.audienceValue || audience.audienceType;
-      return String(value).toUpperCase() === 'BUSINESS' ? 'Maintenance Contractors' : value;
+      return ['BUSINESS', 'MAINT_CONTRACTOR', 'MAINTENANCE CONTRACTOR', '5 MAINTENANCE CONTRACTOR'].includes(
+        String(value).toUpperCase()
+      )
+        ? 'Maintenance Contractors'
+        : value;
     })
     .filter(Boolean)
+    .filter((value, index, values) => values.indexOf(value) === index)
     .join(', ') || EMPTY_VALUE;
 
 const formatScope = (configuration) =>

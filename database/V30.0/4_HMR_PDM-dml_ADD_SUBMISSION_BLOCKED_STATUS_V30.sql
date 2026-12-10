@@ -47,7 +47,7 @@ BEGIN TRY
         (
             'SB',
             'Submission Blocked',
-            'Reason: Blackout Period Threshold Exceeded',
+            'Reason: Blackout Period Capitalization Threshold Met',
             'F',
             1,
             @UserId,

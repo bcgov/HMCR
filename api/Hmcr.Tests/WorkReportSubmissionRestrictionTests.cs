@@ -22,13 +22,13 @@ public class WorkReportSubmissionRestrictionTests
             .Setup(x => x.EvaluateAsync(
                 1,
                 7,
-                UserTypeDto.BUSINESS,
+                It.Is<IEnumerable<string>>(roles => roles.Single() == "5 Maintenance Contractor"),
                 submittedAt,
                 It.Is<IEnumerable<SubmissionRestrictionRowDto>>(rows =>
                     rows.Single().RowNum == 2 &&
                     rows.Single().RecordNumber == "REC001" &&
                     rows.Single().ActivityNumber == "101300" &&
-                    rows.Single().Accomplishment == 451)))
+                    rows.Single().Accomplishment == 450)))
             .ReturnsAsync(new[]
             {
                 new SubmissionRestrictionViolationDto
@@ -64,7 +64,17 @@ public class WorkReportSubmissionRestrictionTests
             Mock.Of<IFieldValidatorService>(),
             serviceAreaService.Object,
             evaluator.Object,
-            new HmcrCurrentUser { UserType = UserTypeDto.BUSINESS },
+            new HmcrCurrentUser
+            {
+                UserType = UserTypeDto.INTERNAL,
+                UserInfo = new UserCurrentDto
+                {
+                    Roles = new List<UserCurrentRoleDto>
+                    {
+                        new() { Name = "5 Maintenance Contractor" }
+                    }
+                }
+            },
             new FixedTimeProvider(submittedAt));
         var submission = new SubmissionObjectCreateDto
         {
@@ -74,7 +84,7 @@ public class WorkReportSubmissionRestrictionTests
         var errors = new Dictionary<string, List<string>>();
         const string csv =
             "Record Type,Service Area,Record Number,Activity Number,End Date,Accomplishment,Unit of Measure,Posted Date\n" +
-            "Q,7,REC001,101300,2026-08-01,451,tonne,2026-08-01\n";
+            "Q,7,REC001,101300,2026-08-01,450,tonne,2026-08-01\n";
 
         var accepted = await service.ParseAsync(submission, new StringReader(csv), errors);
 
