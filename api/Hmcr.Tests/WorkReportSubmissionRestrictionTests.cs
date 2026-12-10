@@ -28,7 +28,7 @@ public class WorkReportSubmissionRestrictionTests
                     rows.Single().RowNum == 2 &&
                     rows.Single().RecordNumber == "REC001" &&
                     rows.Single().ActivityNumber == "101300" &&
-                    rows.Single().Accomplishment == 451)))
+                    rows.Single().Accomplishment == 450)))
             .ReturnsAsync(new[]
             {
                 new SubmissionRestrictionViolationDto
@@ -84,7 +84,7 @@ public class WorkReportSubmissionRestrictionTests
         var errors = new Dictionary<string, List<string>>();
         const string csv =
             "Record Type,Service Area,Record Number,Activity Number,End Date,Accomplishment,Unit of Measure,Posted Date\n" +
-            "Q,7,REC001,101300,2026-08-01,451,tonne,2026-08-01\n";
+            "Q,7,REC001,101300,2026-08-01,450,tonne,2026-08-01\n";
 
         var accepted = await service.ParseAsync(submission, new StringReader(csv), errors);
 

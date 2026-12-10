@@ -114,7 +114,7 @@ const formatOperator = (operator) => {
     case 'GT':
       return 'More than';
     case 'GTE':
-      return 'At least';
+      return 'Greater than or equal to';
     case 'LT':
       return 'Less than';
     case 'LTE':

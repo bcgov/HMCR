@@ -801,7 +801,7 @@ END;';
     FROM
     (
         VALUES
-            ('Asphalt paving activities', 'GT', CONVERT(DECIMAL(18, 4), 450), 'tonne', CONVERT(SMALLINT, 1)),
+            ('Asphalt paving activities', 'GTE', CONVERT(DECIMAL(18, 4), 450), 'tonne', CONVERT(SMALLINT, 1)),
             ('Graded aggregate seal activities', 'GTE', CONVERT(DECIMAL(18, 4), 7000), 'm2', CONVERT(SMALLINT, 2))
     ) source ([DISPLAY_LABEL], [COMPARISON_OPERATOR], [THRESHOLD_VALUE], [UNIT_OF_MEASURE], [DISPLAY_ORDER])
     WHERE NOT EXISTS

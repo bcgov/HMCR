@@ -106,10 +106,10 @@ public class SubmissionConfigurationMessageServiceTests
             blackout);
 
         Assert.Equal(
-            "Reminder: Work reports for asphalt paving activities exceeding 450 tonnes and graded aggregate seal activities of 7,000 m² or more must be submitted by January 31. From February 1 through March 31, contractors cannot submit these records. Contact Ministry staff if a late submission is required.",
+            "Reminder: Work reports for asphalt paving activities greater than or equal to 450 tonnes and graded aggregate seal activities greater than or equal to 7,000 m² must be submitted by January 31. From February 1 through March 31, contractors cannot submit these records. Contact Ministry staff if a late submission is required.",
             reminder);
         Assert.Equal(
-            "Submission blackout in effect: From February 1 through March 31, maintenance contractors cannot submit work reports for asphalt paving activities exceeding 450 tonnes or graded aggregate seal activities of 7,000 m² or more. Contact Ministry staff if a late submission is required.",
+            "Submission blackout in effect: From February 1 through March 31, maintenance contractors cannot submit work reports for asphalt paving activities greater than or equal to 450 tonnes or graded aggregate seal activities greater than or equal to 7,000 m². Contact Ministry staff if a late submission is required.",
             active);
     }
 
@@ -136,7 +136,7 @@ public class SubmissionConfigurationMessageServiceTests
             DisplayOrder = 1,
             RuleType = SubmissionConfigurationValues.ActivityAccomplishmentRule,
             DisplayLabel = "Asphalt paving activities",
-            ComparisonOperator = SubmissionConfigurationValues.GreaterThanOperator,
+            ComparisonOperator = SubmissionConfigurationValues.GreaterThanOrEqualOperator,
             ThresholdValue = 450,
             UnitOfMeasure = "tonne"
         });
@@ -158,7 +158,7 @@ public class SubmissionRestrictionEvaluatorTests
     [Theory]
     [InlineData(SubmissionConfigurationValues.RoleAudience, "5 Maintenance Contractor")]
     [InlineData(SubmissionConfigurationValues.UserTypeAudience, UserTypeDto.BUSINESS)]
-    public async Task Evaluate_BlocksContractorRoleAndHonoursThresholdOperators(string audienceType, string audienceValue)
+    public async Task Evaluate_BlocksContractorRoleAtInclusiveThresholds(string audienceType, string audienceValue)
     {
         var configuration = SubmissionConfigurationMessageServiceTests.ConfiguredRules();
         configuration.Audiences.Add(new HmrSubmissionConfigAudience
@@ -183,16 +183,17 @@ public class SubmissionRestrictionEvaluatorTests
             new[] { new ActivityAccomplishmentRestrictionRuleEvaluator() });
         var rows = new[]
         {
-            Row(2, "A", "101300", 450),
-            Row(3, "B", "101300", 450.01m),
+            Row(2, "A", "101300", 449.99m),
+            Row(3, "B", "101300", 450),
             Row(4, "C", "102300", 6999.99m),
             Row(5, "D", "102300", 7000),
-            Row(6, "E", "999999", 999999)
+            Row(6, "E", "999999", 999999),
+            Row(7, "F", "101300", 450.01m)
         };
 
         var result = await evaluator.EvaluateAsync(1, 7, new[] { "5 Maintenance Contractor" }, submittedAt, rows);
 
-        Assert.Equal(new[] { 3, 5 }, result.Select(x => x.RowNum));
+        Assert.Equal(new[] { 3, 5, 7 }, result.Select(x => x.RowNum));
         Assert.All(result, violation => Assert.Contains("Contact Ministry staff", violation.Message));
         repository.VerifyAll();
         clock.VerifyAll();

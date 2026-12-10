@@ -99,7 +99,7 @@ namespace Hmcr.Domain.Services
                     SubmissionConfigurationValues.GreaterThanOperator,
                     StringComparison.OrdinalIgnoreCase)
                 ? $"exceeding {value} {unit}"
-                : $"of {value} {unit} or more";
+                : $"greater than or equal to {value} {unit}";
         }
 
         private static string FormatUnit(string unit)
