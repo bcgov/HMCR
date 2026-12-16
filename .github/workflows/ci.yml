@@ -24,13 +24,14 @@ jobs:
       PREFIX: hmcr-d3d940-dev
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     timeout-minutes: 1
     steps:
-      - uses: bcgov/action-pr-description-add@d79a5c3b49d3b3b3215495afac3ae599cef191bb # v2.0.1
+      - uses: bcgov/actions/pr-validate@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          add_markdown: |
+          lint: warn
+          markdown: |
             ---
 
             Thanks for the PR.
